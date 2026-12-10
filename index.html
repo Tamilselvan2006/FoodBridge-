@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FoodBridge — Surplus Food, Routed in Minutes</title>
+<style>
+
+  /* ============ TOKENS ============ */
+  :root{
+    --forest:#1B4332;
+    --forest-deep:#0F2D20;
+    --mid-green:#2D6A4F;
+    --wheat:#D4A24C;
+    --wheat-light:#E8C580;
+    --paper:#F1ECE0;
+    --paper-dim:#E8E1D2;
+    --urgent:#BC4749;
+    --urgent-dim:#7A302F;
+    --ink:#1A1F1C;
+    --ink-soft:#4A524C;
+    --line:#D6CDB8;
+    --white:#FFFDF8;
+
+    --display: "Archivo", "Arial Narrow", Arial, sans-serif;
+    --body: "Inter", -apple-system, "Segoe UI", Helvetica, sans-serif;
+    --mono: "IBM Plex Mono", "Courier New", monospace;
+  }
+
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:var(--body);
+    background:var(--paper);
+    color:var(--ink);
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  img,svg{display:block; max-width:100%;}
+  a{color:inherit;}
+  button{font-family:inherit; cursor:pointer;}
+  ::selection{background:var(--wheat); color:var(--forest-deep);}
+
+  /* Reduced motion respect */
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.01ms !important; transition-duration:0.01ms !important;}
+  }
+
+  .wrap{max-width:1180px; margin:0 auto; padding:0 28px;}
+
+  /* ============ NAV ============ */
+  nav{
+    position:sticky; top:0; z-index:50;
+    background:rgba(241,236,224,0.92);
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  nav .wrap{
+    display:flex; align-items:center; justify-content:space-between;
+    height:68px;
+  }
+  .brand{
+    display:flex; align-items:center; gap:10px;
+    font-family:var(--display);
+    font-weight:800;
+    font-size:19px;
+    letter-spacing:-0.01em;
+    color:var(--forest-deep);
+  }
+  .brand .mark{
+    width:30px; height:30px; border-radius:7px;
+    background:var(--forest);
+    display:flex; align-items:center; justify-content:center;
+    color:var(--wheat-light);
+    font-size:16px;
+  }
+  .navlinks{display:flex; align-items:center; gap:30px; font-size:14.5px; font-weight:600; color:var(--ink-soft);}
+  .navlinks a{text-decoration:none; transition:color .15s;}
+  .navlinks a:hover{color:var(--forest);}
+  .nav-cta{
+    background:var(--forest); color:var(--white);
+    padding:10px 18px; border-radius:7px; border:none;
+    font-weight:700; font-size:14px;
+  }
+  .navlinks a:focus-visible, button:focus-visible, .tab:focus-visible{
+    outline:2px solid var(--mid-green); outline-offset:2px;
+  }
+  @media (max-width:760px){ .navlinks{display:none;} }
+
+  /* ============ HERO ============ */
+  header.hero{
+    padding:74px 0 60px;
+    position:relative;
+    overflow:hidden;
+    background:
+      radial-gradient(ellipse 700px 400px at 85% -10%, rgba(212,162,76,0.16), transparent 60%),
+      var(--paper);
+  }
+  .hero-grid{
+    display:grid; grid-template-columns:1.05fr 0.95fr; gap:56px; align-items:center;
+  }
+  @media (max-width:900px){ .hero-grid{grid-template-columns:1fr;} }
+
+  .eyebrow{
+    font-family:var(--mono); font-size:12.5px; letter-spacing:0.08em; text-transform:uppercase;
+    color:var(--mid-green); font-weight:600;
+    display:flex; align-items:center; gap:9px; margin-bottom:18px;
+  }
+  .eyebrow .dot{width:7px;height:7px;border-radius:50%;background:var(--mid-green); box-shadow:0 0 0 3px rgba(45,106,79,0.18);}
+
+  h1.headline{
+    font-family:var(--display);
+    font-weight:800;
+    font-size:clamp(38px,5vw,58px);
+    line-height:1.04;
+    letter-spacing:-0.015em;
+    color:var(--forest-deep);
+  }
+  h1.headline em{
+    font-style:normal; color:var(--mid-green);
+    background:linear-gradient(transparent 62%, var(--wheat-light) 62%);
+  }
+  .sub{
+    margin-top:20px; font-size:17.5px; color:var(--ink-soft); max-width:480px; line-height:1.6;
+  }
+  .hero-ctas{display:flex; gap:14px; margin-top:30px; flex-wrap:wrap;}
+  .btn-primary{
+    background:var(--forest); color:var(--white); border:none;
+    padding:14px 24px; border-radius:8px; font-weight:700; font-size:15px;
+    transition:transform .15s, box-shadow .15s;
+    box-shadow:0 1px 0 rgba(0,0,0,0.04);
+  }
+  .btn-primary:hover{transform:translateY(-1px); box-shadow:0 6px 16px rgba(27,67,50,0.25);}
+  .btn-ghost{
+    background:transparent; color:var(--forest-deep); border:1.5px solid var(--line);
+    padding:14px 24px; border-radius:8px; font-weight:700; font-size:15px;
+    transition:border-color .15s, background .15s;
+  }
+  .btn-ghost:hover{border-color:var(--forest); background:rgba(27,67,50,0.04);}
+
+  .hero-stats{display:flex; gap:30px; margin-top:42px;}
+  .hstat{white-space:nowrap;}
+  .hstat b{
+    display:block; font-family:var(--display); font-size:28px; color:var(--forest-deep); font-weight:800;
+  }
+  .hstat span{font-size:12.5px; color:var(--ink-soft); text-transform:uppercase; letter-spacing:0.04em; white-space:nowrap;}
+  @media (max-width:480px){
+    .hero-stats{gap:20px;}
+    .hstat b{font-size:22px;}
+    .hstat span{font-size:11px;}
+  }
+
+  /* ---- Signature element: live manifest board preview embedded in hero ---- */
+  .manifest-preview{
+    background:var(--forest-deep);
+    border-radius:16px;
+    padding:22px;
+    box-shadow:0 30px 60px -20px rgba(15,45,32,0.45);
+    position:relative;
+  }
+  .manifest-head{
+    display:flex; justify-content:space-between; align-items:center;
+    padding-bottom:14px; margin-bottom:14px; border-bottom:1px solid rgba(255,255,255,0.1);
+  }
+  .manifest-head .title{
+    font-family:var(--mono); font-size:11px; letter-spacing:0.1em; text-transform:uppercase;
+    color:var(--wheat-light); font-weight:600;
+  }
+  .manifest-head .live{
+    font-family:var(--mono); font-size:11px; color:#8FD0A8; display:flex; align-items:center; gap:6px;
+  }
+  .live .pulse{width:6px;height:6px;border-radius:50%; background:#8FD0A8; animation:pulse 1.8s infinite;}
+  @keyframes pulse{0%,100%{opacity:1;} 50%{opacity:0.3;}}
+
+  .mrow{
+    display:grid; grid-template-columns:auto 1fr auto; gap:12px; align-items:center;
+    padding:11px 4px; border-bottom:1px solid rgba(255,255,255,0.06);
+    font-size:13px;
+  }
+  .mrow:last-child{border-bottom:none;}
+  .mrow .clock{
+    font-family:var(--mono); font-size:11.5px; font-weight:700; padding:3px 7px; border-radius:5px; white-space:nowrap;
+  }
+  .clock.urgent{background:rgba(188,71,73,0.22); color:#F0A3A4;}
+  .clock.soon{background:rgba(212,162,76,0.2); color:var(--wheat-light);}
+  .clock.fine{background:rgba(143,208,168,0.16); color:#8FD0A8;}
+  .mrow .desc{color:#EDE9DC;}
+  .mrow .desc small{display:block; color:#9CA89E; font-size:11px; margin-top:1px;}
+  .mrow .arrow{color:#6B7A70; font-family:var(--mono); font-size:12px;}
+
+  /* ============ SECTION SCAFFOLDING ============ */
+  section{padding:84px 0; scroll-margin-top:68px;}
+  .section-head{max-width:620px; margin-bottom:48px;}
+  .kicker{
+    font-family:var(--mono); font-size:12px; letter-spacing:0.09em; text-transform:uppercase;
+    color:var(--mid-green); font-weight:700; margin-bottom:12px;
+  }
+  h2.h2{
+    font-family:var(--display); font-weight:800; font-size:clamp(28px,3.4vw,38px);
+    color:var(--forest-deep); letter-spacing:-0.01em; line-height:1.12;
+  }
+  .section-head p{color:var(--ink-soft); font-size:16px; margin-top:14px; line-height:1.6;}
+
+  .alt{background:var(--white); border-top:1px solid var(--line); border-bottom:1px solid var(--line);}
+  .dark{background:var(--forest-deep); color:var(--white);}
+  .dark .kicker{color:var(--wheat-light);}
+  .dark h2.h2{color:var(--white);}
+  .dark .section-head p{color:#B7C4BB;}
+
+  /* ============ HOW IT WORKS (process — real sequence) ============ */
+  .flow{display:grid; grid-template-columns:repeat(4,1fr); gap:0; position:relative;}
+  @media (max-width:900px){ .flow{grid-template-columns:1fr; gap:20px;} }
+  .flow-step{position:relative; padding:0 18px 0 0;}
+  .flow-step:not(:last-child)::after{
+    content:"→"; position:absolute; right:-6px; top:20px; color:var(--line); font-size:20px;
+    font-family:var(--mono);
+  }
+  @media (max-width:900px){ .flow-step::after{display:none;} }
+  .flow-num{
+    font-family:var(--mono); font-size:12px; color:var(--mid-green); font-weight:700; margin-bottom:14px;
+  }
+  .flow-step h3{font-family:var(--display); font-size:18px; color:var(--forest-deep); margin-bottom:8px; font-weight:700;}
+  .flow-step p{font-size:14.5px; color:var(--ink-soft); line-height:1.55;}
+
+  /* ============ FEATURE GRID ============ */
+  .feat-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:22px;}
+  @media (max-width:900px){ .feat-grid{grid-template-columns:1fr 1fr;} }
+  @media (max-width:600px){ .feat-grid{grid-template-columns:1fr;} }
+  .feat{
+    background:var(--paper); border:1px solid var(--line); border-radius:12px; padding:26px;
+    transition:transform .18s, box-shadow .18s;
+  }
+  .feat:hover{transform:translateY(-3px); box-shadow:0 16px 30px -16px rgba(27,67,50,0.25);}
+  .feat .ic{
+    width:42px; height:42px; border-radius:10px; background:var(--forest);
+    display:flex; align-items:center; justify-content:center; color:var(--wheat-light); font-size:19px;
+    margin-bottom:16px;
+  }
+  .feat h3{font-family:var(--display); font-size:16.5px; font-weight:700; color:var(--forest-deep); margin-bottom:8px;}
+  .feat p{font-size:14px; color:var(--ink-soft); line-height:1.55;}
+
+  /* ============ LIVE DEMO APP ============ */
+  .demo-shell{
+    background:var(--white); border:1px solid var(--line); border-radius:18px; overflow:hidden;
+    box-shadow:0 30px 60px -30px rgba(27,67,50,0.18);
+  }
+  .demo-tabs{
+    display:flex; gap:4px; background:var(--paper-dim); padding:6px; border-bottom:1px solid var(--line);
+  }
+  .tab{
+    flex:1; background:transparent; border:none; padding:11px 14px; border-radius:8px;
+    font-weight:700; font-size:13.5px; color:var(--ink-soft); transition:background .15s, color .15s;
+    white-space:nowrap;
+  }
+  .tab.active{background:var(--forest); color:var(--white);}
+  @media (max-width:700px){
+    .demo-tabs{overflow-x:auto; -webkit-overflow-scrolling:touch;}
+    .tab{font-size:12px; padding:10px 12px;}
+  }
+  .demo-body{padding:26px;}
+  @media (max-width:700px){ .demo-body{padding:18px;} }
+
+  .panel{display:none;}
+  .panel.active{display:block;}
+
+  /* --- donor form --- */
+  .form-grid{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+  @media (max-width:640px){ .form-grid{grid-template-columns:1fr;} }
+  .field{display:flex; flex-direction:column; gap:6px;}
+  .field.full{grid-column:1/-1;}
+  .field label{font-size:12.5px; font-weight:700; color:var(--forest-deep); text-transform:uppercase; letter-spacing:0.03em;}
+  .field input, .field select, .field textarea{
+    border:1.5px solid var(--line); border-radius:8px; padding:11px 13px; font-size:14.5px;
+    font-family:inherit; background:var(--white); color:var(--ink);
+    transition:border-color .15s;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus{
+    outline:none; border-color:var(--mid-green);
+  }
+  .field textarea{resize:vertical; min-height:64px;}
+  .form-actions{display:flex; justify-content:flex-end; margin-top:20px;}
+  .helper{font-size:12.5px; color:var(--ink-soft); margin-top:4px;}
+
+  /* --- urgency pills for quantity-based estimate --- */
+  .est-banner{
+    margin-top:18px; padding:14px 16px; border-radius:10px; background:var(--paper-dim);
+    border:1px dashed var(--line); font-size:13.5px; color:var(--ink-soft); display:none;
+  }
+  .est-banner.show{display:block;}
+  .est-banner b{color:var(--forest-deep);}
+
+  /* --- manifest list (live matching board) --- */
+  .board-toolbar{display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; gap:12px; flex-wrap:wrap;}
+  .board-toolbar .filters{display:flex; gap:8px;}
+  .chip{
+    border:1.5px solid var(--line); background:var(--white); border-radius:20px; padding:7px 14px;
+    font-size:12.5px; font-weight:700; color:var(--ink-soft);
+  }
+  .chip.on{background:var(--forest); border-color:var(--forest); color:var(--white);}
+
+  .listing{
+    display:grid; grid-template-columns:64px 1fr auto auto; gap:16px; align-items:center;
+    padding:16px 14px; border-bottom:1px solid var(--paper-dim);
+  }
+  .listing:last-child{border-bottom:none;}
+  @media (max-width:700px){ .listing{grid-template-columns:1fr; gap:10px;} }
+  .l-icon{
+    width:48px; height:48px; border-radius:10px; background:var(--paper-dim);
+    display:flex; align-items:center; justify-content:center; font-size:22px;
+  }
+  .l-main b{display:block; font-size:15px; color:var(--ink); font-weight:700;}
+  .l-main .meta{font-size:12.5px; color:var(--ink-soft); margin-top:3px; font-family:var(--mono);}
+  .l-countdown{
+    font-family:var(--mono); font-size:12px; font-weight:700; padding:5px 10px; border-radius:6px; white-space:nowrap;
+    text-align:center;
+  }
+  .l-countdown.urgent{background:rgba(188,71,73,0.12); color:var(--urgent-dim);}
+  .l-countdown.soon{background:rgba(212,162,76,0.18); color:#8A6213;}
+  .l-countdown.fine{background:rgba(45,106,79,0.12); color:var(--mid-green);}
+  .l-action button{
+    background:var(--forest); color:var(--white); border:none; padding:9px 16px; border-radius:7px;
+    font-weight:700; font-size:13px; white-space:nowrap;
+  }
+  .l-action button.claimed{background:var(--mid-green); opacity:0.7; cursor:default;}
+  .l-action button:disabled{cursor:default;}
+
+  .empty-state{
+    text-align:center; padding:50px 20px; color:var(--ink-soft);
+  }
+  .empty-state .e-icon{font-size:36px; margin-bottom:12px;}
+  .empty-state b{display:block; color:var(--forest-deep); font-size:15px; margin-bottom:6px;}
+
+  /* --- NGO dashboard --- */
+  .ngo-stats{display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:24px;}
+  @media (max-width:700px){ .ngo-stats{grid-template-columns:1fr 1fr;} }
+  .nstat{background:var(--paper); border:1px solid var(--line); border-radius:10px; padding:16px;}
+  .nstat b{display:block; font-family:var(--display); font-size:24px; color:var(--forest-deep);}
+  .nstat span{font-size:12px; color:var(--ink-soft); text-transform:uppercase; letter-spacing:0.03em;}
+
+  /* ============ IMPACT / STATS ============ */
+  .impact-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:1px; background:rgba(255,255,255,0.1); border-radius:14px; overflow:hidden;}
+  @media (max-width:800px){ .impact-grid{grid-template-columns:1fr 1fr;} }
+  .impact-cell{background:var(--forest-deep); padding:32px 24px;}
+  .impact-cell b{
+    display:block; font-family:var(--display); font-size:38px; font-weight:800; color:var(--wheat-light);
+  }
+  .impact-cell span{font-size:13px; color:#B7C4BB; display:block; margin-top:6px;}
+
+  /* ============ TIMELINE (real sequence: matching algorithm steps) ============ */
+  .algo-list{display:flex; flex-direction:column; gap:0;}
+  .algo-row{
+    display:grid; grid-template-columns:34px 1fr; gap:16px; padding:20px 0; border-bottom:1px solid var(--line);
+  }
+  .algo-row:last-child{border-bottom:none;}
+  .algo-row .n{
+    font-family:var(--mono); font-weight:800; color:var(--mid-green); font-size:15px;
+  }
+  .algo-row h4{font-family:var(--display); font-size:16px; color:var(--forest-deep); margin-bottom:5px;}
+  .algo-row p{font-size:14px; color:var(--ink-soft); line-height:1.55;}
+
+  /* ============ TECH STACK ============ */
+  .stack-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:18px;}
+  @media (max-width:800px){ .stack-grid{grid-template-columns:1fr 1fr;} }
+  .stack-card{background:var(--white); border:1px solid var(--line); border-radius:12px; padding:20px;}
+  .stack-card .tag{font-family:var(--mono); font-size:11px; color:var(--mid-green); text-transform:uppercase; letter-spacing:0.06em; font-weight:700;}
+  .stack-card h4{font-family:var(--display); font-size:15.5px; margin:8px 0 8px; color:var(--forest-deep);}
+  .stack-card p{font-size:13px; color:var(--ink-soft); line-height:1.5;}
+
+  /* ============ CTA / FOOTER ============ */
+  .cta-band{
+    background:var(--wheat); border-radius:20px; padding:54px 48px; text-align:center;
+    position:relative; overflow:hidden;
+  }
+  .cta-band h2{font-family:var(--display); font-size:clamp(26px,3.4vw,36px); color:var(--forest-deep); font-weight:800;}
+  .cta-band p{color:var(--forest-deep); opacity:0.8; margin-top:12px; font-size:16px;}
+  .cta-band .hero-ctas{justify-content:center; margin-top:26px;}
+  .cta-band .btn-ghost{border-color:var(--forest-deep);}
+
+  footer{padding:50px 0 36px; border-top:1px solid var(--line);}
+  .foot-grid{display:flex; justify-content:space-between; gap:30px; flex-wrap:wrap;}
+  .foot-brand{max-width:280px;}
+  .foot-brand p{font-size:13.5px; color:var(--ink-soft); margin-top:10px; line-height:1.6;}
+  .foot-cols{display:flex; gap:48px; flex-wrap:wrap;}
+  .foot-col h5{font-size:12.5px; text-transform:uppercase; letter-spacing:0.05em; color:var(--forest-deep); margin-bottom:12px;}
+  .foot-col a{display:block; font-size:13.5px; color:var(--ink-soft); margin-bottom:9px; text-decoration:none;}
+  .foot-col a:hover{color:var(--forest);}
+  .foot-bottom{margin-top:40px; padding-top:20px; border-top:1px solid var(--line); font-size:12.5px; color:var(--ink-soft); text-align:center;}
+
+  /* toast */
+  #toast{
+    position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(20px);
+    background:var(--forest-deep); color:var(--white); padding:14px 22px; border-radius:10px;
+    font-size:14px; font-weight:600; box-shadow:0 12px 30px rgba(0,0,0,0.25);
+    opacity:0; transition:opacity .25s, transform .25s; z-index:200; pointer-events:none;
+    display:flex; align-items:center; gap:10px;
+  }
+  #toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+  #toast .dot{width:8px;height:8px;border-radius:50%; background:#8FD0A8;}
+
+  .sr-only{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0);}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <div class="brand"><span class="mark">⟐</span> FoodBridge</div>
+    <div class="navlinks">
+      <a href="#how">How it works</a>
+      <a href="#demo">Live demo</a>
+      <a href="#algorithm">Matching engine</a>
+      <a href="#impact">Impact</a>
+      <a href="#stack">Tech stack</a>
+    </div>
+    <button class="nav-cta" onclick="scrollToDemo('donor')">Donate surplus</button>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="eyebrow"><span class="dot"></span> Live matching · 24/7</div>
+      <h1 class="headline">Surplus food finds a <em>home</em> before it finds a landfill.</h1>
+      <p class="sub">FoodBridge connects restaurants, grocers, caterers, and kitchens with verified NGOs nearby — automatically ranked by distance, urgency, and capacity, so good food moves in minutes, not phone calls.</p>
+      <div class="hero-ctas">
+        <button class="btn-primary" onclick="scrollToDemo('donor')">List surplus food →</button>
+        <button class="btn-ghost" onclick="scrollToDemo('ngo')">I run an NGO</button>
+      </div>
+      <div class="hero-stats">
+        <div class="hstat"><b id="hs-meals">48,200+</b><span>Meals rescued</span></div>
+        <div class="hstat"><b id="hs-donors">312</b><span>Active donors</span></div>
+        <div class="hstat"><b id="hs-time">19 min</b><span>Avg. match time</span></div>
+      </div>
+    </div>
+
+    <div class="manifest-preview" aria-hidden="true">
+      <div class="manifest-head">
+        <span class="title">Dispatch Manifest</span>
+        <span class="live"><span class="pulse"></span> LIVE</span>
+      </div>
+      <div class="mrow">
+        <span class="clock urgent">31m</span>
+        <span class="desc">Tray bake — 40 portions<small>Bistro Verde · 0.6 mi</small></span>
+        <span class="arrow">→ Hope Kitchen</span>
+      </div>
+      <div class="mrow">
+        <span class="clock soon">2h 10m</span>
+        <span class="desc">Bakery surplus — 85 loaves<small>Maple & Mill Bakery · 1.2 mi</small></span>
+        <span class="arrow">→ St. Anne's Pantry</span>
+      </div>
+      <div class="mrow">
+        <span class="clock fine">Today, 8 PM</span>
+        <span class="desc">Produce crates — 120 kg<small>Greenline Grocers · 2.1 mi</small></span>
+        <span class="arrow">→ matching…</span>
+      </div>
+      <div class="mrow">
+        <span class="clock urgent">12m</span>
+        <span class="desc">Catering trays — 60 portions<small>Riverside Events · 0.4 mi</small></span>
+        <span class="arrow">→ Shelter 11</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ============ HOW IT WORKS ============ -->
+<section id="how">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="kicker">The flow</div>
+      <h2 class="h2">From spare tray to served plate, in four steps.</h2>
+      <p>No middleman calls, no spreadsheets. The system does the matching; people just hand off the food.</p>
+    </div>
+    <div class="flow">
+      <div class="flow-step">
+        <div class="flow-num">01 — POST</div>
+        <h3>Donor lists surplus</h3>
+        <p>Restaurant, grocer, or kitchen logs what's available, quantity, and pickup window in under a minute.</p>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num">02 — RANK</div>
+        <h3>Engine ranks NGOs</h3>
+        <p>The matching engine scores nearby verified NGOs by distance, capacity, dietary fit, and urgency.</p>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num">03 — CLAIM</div>
+        <h3>NGO claims the listing</h3>
+        <p>Top-ranked NGO gets notified first; one tap claims it and locks in a pickup time.</p>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num">04 — RESCUE</div>
+        <h3>Pickup &amp; confirmation</h3>
+        <p>Volunteer or NGO staff collects the food; both sides confirm, and it's logged to the impact ledger.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FEATURES ============ -->
+<section class="alt">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="kicker">Built for the handoff</div>
+      <h2 class="h2">Everything both sides actually need.</h2>
+    </div>
+    <div class="feat-grid">
+      <div class="feat">
+        <div class="ic">⏱</div>
+        <h3>Spoilage-aware urgency</h3>
+        <p>Every listing carries a countdown, not just a date. Items closer to spoiling automatically surface higher for nearby NGOs.</p>
+      </div>
+      <div class="feat">
+        <div class="ic">📍</div>
+        <h3>Proximity-first routing</h3>
+        <p>Matches favor the closest verified NGO with open capacity — cutting transit time and the risk of food going bad in transit.</p>
+      </div>
+      <div class="feat">
+        <div class="ic">✓</div>
+        <h3>Verified NGO network</h3>
+        <p>Every receiving organization is verified once at onboarding — registration, storage capacity, and service population — before they can claim listings.</p>
+      </div>
+      <div class="feat">
+        <div class="ic">🔔</div>
+        <h3>Instant notifications</h3>
+        <p>Top-ranked NGOs are alerted the moment a listing posts; unclaimed listings cascade to the next-best match automatically.</p>
+      </div>
+      <div class="feat">
+        <div class="ic">📊</div>
+        <h3>Impact ledger</h3>
+        <p>Every completed pickup logs estimated meals, weight diverted from landfill, and CO₂e avoided — exportable for donor ESG reports.</p>
+      </div>
+      <div class="feat">
+        <div class="ic">🚚</div>
+        <h3>Pickup coordination</h3>
+        <p>Built-in pickup windows and volunteer assignment mean no listing sits unclaimed without a fallback plan.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ LIVE DEMO ============ -->
+<section id="demo">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="kicker">Try it</div>
+      <h2 class="h2">A working demo — list food, watch it get matched.</h2>
+      <p>This runs entirely in your browser. List a donation as a donor, then switch to the NGO view to claim it and see the impact ledger update.</p>
+    </div>
+
+    <div class="demo-shell">
+      <div class="demo-tabs" role="tablist">
+        <button class="tab active" data-panel="donor" role="tab" aria-selected="true">📤 Donor — List Food</button>
+        <button class="tab" data-panel="board" role="tab" aria-selected="false">📋 Matching Board</button>
+        <button class="tab" data-panel="ngo" role="tab" aria-selected="false">🏠 NGO Dashboard</button>
+      </div>
+
+      <div class="demo-body">
+
+        <!-- DONOR PANEL -->
+        <div class="panel active" id="panel-donor">
+          <form id="donate-form">
+            <div class="form-grid">
+              <div class="field">
+                <label for="d-name">Donor / business name</label>
+                <input id="d-name" type="text" placeholder="e.g. Bistro Verde" required>
+              </div>
+              <div class="field">
+                <label for="d-type">Food type</label>
+                <select id="d-type" required>
+                  <option value="">Select category</option>
+                  <option value="🍱">Prepared meals</option>
+                  <option value="🥖">Bakery items</option>
+                  <option value="🥦">Fresh produce</option>
+                  <option value="🥫">Packaged / canned goods</option>
+                  <option value="🥛">Dairy</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="d-desc">Description</label>
+                <input id="d-desc" type="text" placeholder="e.g. Tray bake, vegetarian, 40 portions" required>
+              </div>
+              <div class="field">
+                <label for="d-qty">Quantity (portions or kg)</label>
+                <input id="d-qty" type="number" min="1" placeholder="e.g. 40" required>
+              </div>
+              <div class="field">
+                <label for="d-window">Pickup window (hours from now)</label>
+                <select id="d-window" required>
+                  <option value="0.5">Within 30 minutes — highly perishable</option>
+                  <option value="2">Within 2 hours</option>
+                  <option value="6">Within 6 hours</option>
+                  <option value="24">Today</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="d-loc">Pickup distance (miles, for demo ranking)</label>
+                <input id="d-loc" type="number" min="0.1" step="0.1" placeholder="e.g. 0.8" required>
+              </div>
+              <div class="field full">
+                <label for="d-notes">Handling notes (optional)</label>
+                <textarea id="d-notes" placeholder="e.g. Keep refrigerated, contains nuts, ready after 6 PM"></textarea>
+              </div>
+            </div>
+            <div class="est-banner" id="est-banner"></div>
+            <div class="form-actions">
+              <button type="submit" class="btn-primary">Post to matching board →</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- BOARD PANEL -->
+        <div class="panel" id="panel-board">
+          <div class="board-toolbar">
+            <div class="filters">
+              <button class="chip on" data-filter="all">All</button>
+              <button class="chip" data-filter="urgent">Urgent</button>
+              <button class="chip" data-filter="open">Unclaimed</button>
+            </div>
+            <span class="helper" id="board-count">0 active listings</span>
+          </div>
+          <div id="board-list"></div>
+        </div>
+
+        <!-- NGO PANEL -->
+        <div class="panel" id="panel-ngo">
+          <div class="ngo-stats">
+            <div class="nstat"><b id="n-claimed">0</b><span>Claimed today</span></div>
+            <div class="nstat"><b id="n-portions">0</b><span>Portions secured</span></div>
+            <div class="nstat"><b id="n-pending">0</b><span>Open nearby</span></div>
+            <div class="nstat"><b id="n-rank">—</b><span>Your priority rank</span></div>
+          </div>
+          <p class="helper" style="margin-bottom:14px;">Viewing as: <b style="color:var(--forest-deep)">Hope Kitchen NGO</b> — verified, 3.0 mi service radius. Claim any unclaimed listing below.</p>
+          <div id="ngo-list"></div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MATCHING ALGORITHM ============ -->
+<section id="algorithm" class="alt">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="kicker">Under the hood</div>
+      <h2 class="h2">How a listing finds its NGO.</h2>
+      <p>Every new listing runs through this scoring pipeline the instant it's posted — no dispatcher needed.</p>
+    </div>
+    <div class="algo-list">
+      <div class="algo-row">
+        <div class="n">01</div>
+        <div>
+          <h4>Filter by eligibility</h4>
+          <p>Exclude NGOs without remaining storage capacity, outside the donor's max delivery radius, or unable to handle the food category (e.g. cold-chain dairy needs refrigerated transport).</p>
+        </div>
+      </div>
+      <div class="algo-row">
+        <div class="n">02</div>
+        <div>
+          <h4>Score by distance</h4>
+          <p>Closer NGOs score higher — shorter transit means less time for perishables to degrade in transit.</p>
+        </div>
+      </div>
+      <div class="algo-row">
+        <div class="n">03</div>
+        <div>
+          <h4>Weight by urgency</h4>
+          <p>Listings with a short pickup window boost the priority of NGOs that have confirmed same-hour pickup capability.</p>
+        </div>
+      </div>
+      <div class="algo-row">
+        <div class="n">04</div>
+        <div>
+          <h4>Notify top 3, cascade on timeout</h4>
+          <p>The top three ranked NGOs are notified simultaneously. First to claim wins; if none respond within a set window, the next three are notified automatically.</p>
+        </div>
+      </div>
+      <div class="algo-row">
+        <div class="n">05</div>
+        <div>
+          <h4>Confirm &amp; log</h4>
+          <p>Pickup confirmation from both sides closes the listing and writes a record to the impact ledger — meals, weight, and CO₂e avoided.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ IMPACT ============ -->
+<section id="impact" class="dark">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="kicker">Why it matters</div>
+      <h2 class="h2">Surplus food is a logistics problem, not a scarcity problem.</h2>
+      <p>The world produces enough food for everyone. The gap is almost always timing and routing — which is exactly what this system is built to close.</p>
+    </div>
+    <div class="impact-grid">
+      <div class="impact-cell"><b>1.3B tons</b><span>Food wasted globally each year (UN FAO)</span></div>
+      <div class="impact-cell"><b>733M</b><span>People facing hunger worldwide (UN, 2023)</span></div>
+      <div class="impact-cell"><b>8–10%</b><span>Of global greenhouse emissions tied to food waste</span></div>
+      <div class="impact-cell"><b>&lt;20 min</b><span>Target match time from listing to claim</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TECH STACK ============ -->
+<section id="stack">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="kicker">For developers</div>
+      <h2 class="h2">What's actually running this page — and how it'd scale.</h2>
+      <p>This demo runs client-side only, so it works anywhere instantly. Here's the production architecture it's modeled on.</p>
+    </div>
+    <div class="stack-grid">
+      <div class="stack-card">
+        <span class="tag">Frontend</span>
+        <h4>This page</h4>
+        <p>Semantic HTML5, vanilla CSS and JS — no build step. In production: React or Vue, with the same component boundaries (donor form, matching board, NGO dashboard).</p>
+      </div>
+      <div class="stack-card">
+        <span class="tag">Backend (production)</span>
+        <h4>Node.js + Express, or Django</h4>
+        <p>REST/GraphQL API handling listings, NGO profiles, and the matching engine as a scheduled or event-triggered job.</p>
+      </div>
+      <div class="stack-card">
+        <span class="tag">Database</span>
+        <h4>PostgreSQL + PostGIS</h4>
+        <p>Relational store for donors, NGOs, and listings; PostGIS extension for real geospatial distance queries instead of the demo's straight-line estimate.</p>
+      </div>
+      <div class="stack-card">
+        <span class="tag">Notifications</span>
+        <h4>Twilio / FCM / SendGrid</h4>
+        <p>SMS, push, or email the instant an NGO is ranked top-3 for a new listing — the cascade logic in <a href="#algorithm" style="color:var(--mid-green); font-weight:700;">the matching engine</a> triggers these.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CTA ============ -->
+<section>
+  <div class="wrap">
+    <div class="cta-band">
+      <h2>Got surplus food right now?</h2>
+      <p>List it above — the matching board updates instantly, no account needed for this demo.</p>
+      <div class="hero-ctas">
+        <button class="btn-primary" onclick="scrollToDemo('donor')">List surplus food →</button>
+        <button class="btn-ghost" onclick="scrollToDemo('ngo')">View NGO dashboard</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot-grid">
+    <div class="foot-brand">
+      <div class="brand"><span class="mark">⟐</span> FoodBridge</div>
+      <p>Routing surplus food to the people who need it, before it goes to waste. A local donor–NGO connect system.</p>
+    </div>
+    <div class="foot-cols">
+      <div class="foot-col">
+        <h5>Product</h5>
+        <a href="#how">How it works</a>
+        <a href="#demo">Live demo</a>
+        <a href="#algorithm">Matching engine</a>
+      </div>
+      <div class="foot-col">
+        <h5>Organization</h5>
+        <a href="#impact">Impact</a>
+        <a href="#stack">Tech stack</a>
+      </div>
+    </div>
+  </div>
+  <div class="foot-bottom">FoodBridge — a demo concept for surplus food redistribution. Built to illustrate the donor ↔ NGO matching workflow end-to-end.</div>
+</footer>
+
+<div id="toast"><span class="dot"></span><span id="toast-msg"></span></div>
+
+<script>
+/* =====================================================================
+   FOODBRIDGE DEMO ENGINE
+   In-memory data layer simulating what a real backend (Node/Express +
+   PostgreSQL) would expose via REST endpoints:
+     POST /api/listings        -> createListing()
+     GET  /api/listings        -> getActiveListings()
+     POST /api/listings/:id/claim -> claimListing()
+   All matching/scoring logic mirrors the pipeline described in
+   the "Matching Engine" section above.
+===================================================================== */
+
+let listings = [];
+let idCounter = 1;
+let stats = { meals: 48200, donors: 312 };
+
+// Seed with the same items shown in the hero preview so the demo feels alive immediately
+function seedListings(){
+  const now = Date.now();
+  listings = [
+    mkListing("Riverside Events", "🍱", "Catering trays — 60 portions", 60, now + 12*60000, 0.4, "Mixed buffet trays, ready now"),
+    mkListing("Bistro Verde", "🍱", "Tray bake — 40 portions", 40, now + 31*60000, 0.6, "Vegetarian, oven-warm"),
+    mkListing("Maple & Mill Bakery", "🥖", "Bakery surplus — 85 loaves", 85, now + 130*60000, 1.2, "End-of-day bread and rolls"),
+    mkListing("Greenline Grocers", "🥦", "Produce crates — 120 kg", 120, now + 8*60*60000, 2.1, "Mixed seasonal produce, slight blemishes"),
+  ];
+  listings[0].claimedBy = "Shelter 11";
+  listings[1].claimedBy = "Hope Kitchen";
+}
+
+function mkListing(donor, icon, desc, qty, deadline, distance, notes){
+  return {
+    id: idCounter++,
+    donor, icon, desc, qty, deadline, distance, notes,
+    claimedBy: null,
+    postedAt: Date.now()
+  };
+}
+
+function minutesLeft(deadline){
+  return Math.max(0, Math.round((deadline - Date.now())/60000));
+}
+
+function urgencyClass(deadline){
+  const m = minutesLeft(deadline);
+  if(m <= 45) return "urgent";
+  if(m <= 180) return "soon";
+  return "fine";
+}
+
+function formatCountdown(deadline){
+  const m = minutesLeft(deadline);
+  if(m <= 0) return "Expired";
+  if(m < 60) return m + "m left";
+  const h = Math.floor(m/60), rem = m%60;
+  return h + "h " + rem + "m left";
+}
+
+/* ---- Scoring: mirrors the "Matching Engine" pipeline ----
+   score = base 100, minus distance penalty, plus urgency boost
+   Lower distance => higher score. Tighter deadlines boost relevant NGOs. */
+function scoreListing(listing){
+  const distancePenalty = listing.distance * 12;
+  const urgencyBoost = listing.deadline - Date.now() < 45*60000 ? 18 : 0;
+  return Math.round(100 - distancePenalty + urgencyBoost);
+}
+
+/* ============ RENDERING ============ */
+
+function renderBoard(){
+  const list = document.getElementById('board-list');
+  const filter = document.querySelector('.chip.on')?.dataset.filter || 'all';
+  let items = [...listings].sort((a,b) => a.deadline - b.deadline);
+
+  if(filter === 'urgent') items = items.filter(l => minutesLeft(l.deadline) <= 60 && !l.claimedBy);
+  if(filter === 'open') items = items.filter(l => !l.claimedBy);
+
+  document.getElementById('board-count').textContent =
+    listings.filter(l=>!l.claimedBy).length + " active listings · " + listings.length + " total today";
+
+  if(items.length === 0){
+    list.innerHTML = `<div class="empty-state"><div class="e-icon">📭</div><b>No listings match this filter</b>Try "All" to see everything on the board.</div>`;
+    return;
+  }
+
+  list.innerHTML = items.map(l => `
+    <div class="listing">
+      <div class="l-icon">${l.icon}</div>
+      <div class="l-main">
+        <b>${escapeHtml(l.desc)}</b>
+        <div class="meta">${escapeHtml(l.donor)} · ${l.distance.toFixed(1)} mi · score ${scoreListing(l)}</div>
+      </div>
+      <div class="l-countdown ${urgencyClass(l.deadline)}">${formatCountdown(l.deadline)}</div>
+      <div class="l-action">
+        ${l.claimedBy
+          ? `<button class="claimed" disabled>✓ ${escapeHtml(l.claimedBy)}</button>`
+          : `<button onclick="claimListing(${l.id}, 'Hope Kitchen')">Claim</button>`}
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderNgoPanel(){
+  const list = document.getElementById('ngo-list');
+  const myClaims = listings.filter(l => l.claimedBy === 'Hope Kitchen');
+  const open = listings.filter(l => !l.claimedBy).sort((a,b) => scoreListing(b) - scoreListing(a));
+
+  document.getElementById('n-claimed').textContent = myClaims.length;
+  document.getElementById('n-portions').textContent = myClaims.reduce((s,l)=>s+l.qty,0);
+  document.getElementById('n-pending').textContent = open.length;
+  document.getElementById('n-rank').textContent = open.length ? "#1" : "—";
+
+  if(open.length === 0 && myClaims.length === 0){
+    list.innerHTML = `<div class="empty-state"><div class="e-icon">🍽️</div><b>No listings yet</b>Post a donation in the Donor tab to see it appear here.</div>`;
+    return;
+  }
+
+  const rows = [...open, ...myClaims].sort((a,b)=>a.deadline-b.deadline);
+
+  list.innerHTML = rows.map(l => `
+    <div class="listing">
+      <div class="l-icon">${l.icon}</div>
+      <div class="l-main">
+        <b>${escapeHtml(l.desc)}</b>
+        <div class="meta">${escapeHtml(l.donor)} · ${l.distance.toFixed(1)} mi · match score ${scoreListing(l)}</div>
+      </div>
+      <div class="l-countdown ${urgencyClass(l.deadline)}">${formatCountdown(l.deadline)}</div>
+      <div class="l-action">
+        ${l.claimedBy
+          ? `<button class="claimed" disabled>✓ Claimed${l.claimedBy==='Hope Kitchen' ? ' by you':''}</button>`
+          : `<button onclick="claimListing(${l.id}, 'Hope Kitchen')">Claim now</button>`}
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderHeroStats(){
+  document.getElementById('hs-meals').textContent = stats.meals.toLocaleString() + "+";
+  document.getElementById('hs-donors').textContent = stats.donors;
+}
+
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+/* ============ ACTIONS ============ */
+
+function claimListing(id, ngoName){
+  const l = listings.find(x => x.id === id);
+  if(!l || l.claimedBy) return;
+  l.claimedBy = ngoName;
+  stats.meals += l.qty;
+  renderHeroStats();
+  renderBoard();
+  renderNgoPanel();
+  showToast(`✓ ${ngoName} claimed "${l.desc}" — pickup confirmed`);
+}
+
+function showToast(msg){
+  const t = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent = msg;
+  t.classList.add('show');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(()=>t.classList.remove('show'), 3200);
+}
+
+function scrollToDemo(tabName){
+  document.getElementById('demo').scrollIntoView({behavior:'smooth'});
+  setTimeout(()=>switchTab(tabName === 'donor' ? 'donor' : tabName === 'ngo' ? 'ngo' : 'board'), 350);
+}
+
+function switchTab(panelName){
+  document.querySelectorAll('.tab').forEach(t=>{
+    const active = t.dataset.panel === panelName;
+    t.classList.toggle('active', active);
+    t.setAttribute('aria-selected', active);
+  });
+  document.querySelectorAll('.panel').forEach(p=>{
+    p.classList.toggle('active', p.id === 'panel-' + panelName);
+  });
+  if(panelName === 'board') renderBoard();
+  if(panelName === 'ngo') renderNgoPanel();
+}
+
+/* ============ EVENT WIRING ============ */
+
+document.querySelectorAll('.tab').forEach(tab=>{
+  tab.addEventListener('click', ()=> switchTab(tab.dataset.panel));
+});
+
+document.querySelectorAll('.chip').forEach(chip=>{
+  chip.addEventListener('click', ()=>{
+    document.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));
+    chip.classList.add('on');
+    renderBoard();
+  });
+});
+
+// live estimate banner as donor fills out qty + window
+function updateEstimate(){
+  const qty = parseFloat(document.getElementById('d-qty').value);
+  const win = parseFloat(document.getElementById('d-window').value);
+  const dist = parseFloat(document.getElementById('d-loc').value);
+  const banner = document.getElementById('est-banner');
+  if(!qty){ banner.classList.remove('show'); return; }
+  const score = Math.round(100 - (dist||1.5)*12 + (win && win <= 0.5 ? 18 : 0));
+  const urgencyLabel = win <= 0.5 ? "highly urgent — top-3 NGOs notified instantly" : win <= 2 ? "urgent — notified within minutes" : "standard priority";
+  banner.innerHTML = `Estimated <b>${Math.round(qty)} portions</b> · projected match score <b>${score}</b> · ${urgencyLabel}.`;
+  banner.classList.add('show');
+}
+['d-qty','d-window','d-loc'].forEach(id=>{
+  document.getElementById(id).addEventListener('input', updateEstimate);
+});
+
+document.getElementById('donate-form').addEventListener('submit', function(e){
+  e.preventDefault();
+  const name = document.getElementById('d-name').value.trim();
+  const icon = document.getElementById('d-type').value;
+  const descRaw = document.getElementById('d-desc').value.trim();
+  const qty = parseFloat(document.getElementById('d-qty').value);
+  const windowHrs = parseFloat(document.getElementById('d-window').value);
+  const dist = parseFloat(document.getElementById('d-loc').value);
+  const notes = document.getElementById('d-notes').value.trim();
+
+  const deadline = Date.now() + windowHrs*60*60000;
+  const listing = mkListing(name, icon || "🍽️", descRaw, qty, deadline, dist, notes);
+  listings.unshift(listing);
+  stats.donors += 1;
+  renderHeroStats();
+
+  this.reset();
+  document.getElementById('est-banner').classList.remove('show');
+  showToast(`Listed! "${listing.desc}" is now visible to nearby NGOs.`);
+
+  switchTab('board');
+});
+
+/* ============ COUNTDOWN TICK ============ */
+setInterval(()=>{
+  const boardVisible = document.getElementById('panel-board').classList.contains('active');
+  const ngoVisible = document.getElementById('panel-ngo').classList.contains('active');
+  if(boardVisible) renderBoard();
+  if(ngoVisible) renderNgoPanel();
+}, 15000);
+
+/* ============ INIT ============ */
+seedListings();
+renderHeroStats();
+renderBoard();
+renderNgoPanel();
+</script>
+
+</body>
+</html>
